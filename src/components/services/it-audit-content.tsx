@@ -198,7 +198,7 @@ export function ITAuditContent() {
                                                 </CheckoutButton>
                                             ) : (
                                                 <Button className={`w-full h-16 rounded-2xl text-lg font-black uppercase tracking-tight transition-all duration-500 bg-white/[0.05] hover:bg-white/[0.1] text-white border border-white/10`} asChild>
-                                                    <Link href={{ pathname: "/ajanlatkeres", query: { service: "IT Audit" } }}>
+                                                    <Link href={{ pathname: "/ajanlatkeres", query: { service: "IT Audit" } }} rel="nofollow">
                                                         {tServices("cta_quote")}
                                                         <ArrowRight className="ml-3 h-6 w-6" />
                                                     </Link>

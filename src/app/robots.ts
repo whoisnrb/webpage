@@ -1,6 +1,21 @@
 import { MetadataRoute } from 'next'
+import { headers } from 'next/headers'
 
-export default function robots(): MetadataRoute.Robots {
+export const dynamic = 'force-dynamic'
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+    const reqHeaders = await headers()
+    const host = (reqHeaders.get('x-forwarded-host') || reqHeaders.get('host') || '').toLowerCase()
+
+    const sitemaps = host.includes('backlineit.com')
+        ? ['https://backlineit.com/sitemap.xml']
+        : host.includes('backlineit.hu')
+            ? ['https://backlineit.hu/sitemap.xml']
+            : [
+                'https://backlineit.hu/sitemap.xml',
+                'https://backlineit.com/sitemap.xml',
+            ]
+
     return {
         rules: [
             {
@@ -13,10 +28,6 @@ export default function robots(): MetadataRoute.Robots {
                     '/api/',
                     '/login',
                     '/register',
-                    // Block query-parameterized quote request URLs from indexing
-                    // These are form pre-fill variants (e.g. ?service=..., ?serviceInterest=..., ?subject=...)
-                    '/ajanlatkeres?',
-                    '/en/request-a-quote?',
                 ],
             },
             {
@@ -28,9 +39,6 @@ export default function robots(): MetadataRoute.Robots {
                 disallow: '/',
             },
         ],
-        sitemap: [
-            'https://backlineit.hu/sitemap.xml',
-            'https://backlineit.com/sitemap.xml',
-        ],
+        sitemap: sitemaps,
     }
 }

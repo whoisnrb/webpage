@@ -82,7 +82,7 @@ export function GenericServiceContent({ serviceKey, dbPackages }: GenericService
 
     useEffect(() => {
         if (typeof window !== "undefined") {
-            setCurrentUrl(window.location.origin + pathname)
+            setCurrentUrl(window.location.origin + window.location.pathname)
         }
     }, [pathname])
 
@@ -211,7 +211,7 @@ export function GenericServiceContent({ serviceKey, dbPackages }: GenericService
                                 </p>
                                 <div className="flex flex-wrap gap-6">
                                     <Button size="lg" className="h-16 px-10 text-xl font-black uppercase tracking-tight bg-primary hover:bg-primary/90 text-white rounded-2xl shadow-[0_20px_40px_-10px_rgba(6,182,212,0.4)] transition-all duration-500 hover:scale-[1.02] active:scale-95 group" asChild>
-                                        <Link href={getCtaLink()} className="flex items-center">
+                                        <Link href={getCtaLink()} rel="nofollow" className="flex items-center">
                                             {locale === 'hu' ? 'Ajánlatot kérek' : 'Request a quote'}
                                             <ArrowRight className="ml-3 h-6 w-6 group-hover:translate-x-2 transition-transform" />
                                         </Link>
@@ -422,7 +422,7 @@ export function GenericServiceContent({ serviceKey, dbPackages }: GenericService
                                         <p className="text-sm italic text-white/40 mb-8 min-h-[40px]">{plan.duration}</p>
                                         
                                         <Button className={`w-full h-16 rounded-2xl text-lg font-black uppercase tracking-tight transition-all duration-500 ${plan.popular ? 'bg-primary hover:bg-primary/90 text-white shadow-[0_20px_40px_-10px_rgba(6,182,212,0.4)] hover:scale-[1.02]' : 'bg-white/[0.05] hover:bg-white/[0.1] text-white border border-white/10 hover:scale-[1.02]'}`} asChild>
-                                            <Link href={getCtaLink(plan.name)}>
+                                            <Link href={getCtaLink(plan.name)} rel="nofollow">
                                                 {locale === 'hu' ? 'Ajánlatot kérek' : 'Request a quote'}
                                                 <ArrowRight className="ml-3 h-6 w-6" />
                                             </Link>
@@ -571,7 +571,7 @@ export function GenericServiceContent({ serviceKey, dbPackages }: GenericService
 
                             <div className="flex flex-col sm:flex-row gap-6 justify-center items-center">
                                 <Button size="lg" className="h-20 px-14 text-2xl font-black uppercase tracking-tight bg-white text-slate-950 hover:bg-white/90 hover:scale-105 transition-all duration-500 rounded-2xl shadow-[0_20px_40px_-10px_rgba(255,255,255,0.4)]" asChild>
-                                    <Link href={getCtaLink()} className="flex items-center">
+                                    <Link href={getCtaLink()} rel="nofollow" className="flex items-center">
                                         {locale === 'hu' ? 'Ajánlatot kérek' : 'Request a quote'}
                                         <ArrowRight className="ml-4 h-8 w-8" />
                                     </Link>

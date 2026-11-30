@@ -1,18 +1,26 @@
 import { MetadataRoute } from 'next'
+import { headers } from 'next/headers'
 import { getBlogPosts, getBlogSeries } from '@/app/actions/blog'
 import { getProducts } from '@/app/actions/product'
 import { routing, getPathname } from '@/i18n/routing'
 import { getReferenceSlugs } from '@/app/actions/reference'
-import { caseStudies as staticCaseStudies } from '@/lib/case-studies-data'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const reqHeaders = await headers()
+    const host = (reqHeaders.get('x-forwarded-host') || reqHeaders.get('host') || '').toLowerCase()
+
     const domainMap: Record<'hu' | 'en', string> = {
         hu: 'https://backlineit.hu',
         en: 'https://backlineit.com',
     }
-    const locales = routing.locales as readonly ('hu' | 'en')[]
+    const allLocales = routing.locales as readonly ('hu' | 'en')[]
+    const locales: readonly ('hu' | 'en')[] = host.includes('backlineit.com')
+        ? ['en']
+        : host.includes('backlineit.hu')
+            ? ['hu']
+            : allLocales
 
     let products: Awaited<ReturnType<typeof getProducts>> = []
     let posts: Awaited<ReturnType<typeof getBlogPosts>> = []
@@ -129,7 +137,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Helper: generate hreflang alternates for a given path including x-default
     function getAlternates(href: string | { pathname: string; params?: Record<string, string | number> }) {
         const languages: Record<string, string> = {}
-        for (const locale of locales) {
+        for (const locale of allLocales) {
             const path = resolvePathname(locale, href)
             languages[locale] = `${domainMap[locale]}${path}`
         }
@@ -202,11 +210,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }
     }
 
-    // Case studies (references)
-    const allReferences = [
-        ...staticCaseStudies.map(s => ({ slug: s.slug, updatedAt: new Date() })),
-        ...dbReferences.filter(r => r.active).map(r => ({ slug: r.slug, updatedAt: r.updatedAt }))
-    ]
+    // Case studies (references — DB only so removed/inactive slugs never emit 404 URLs)
+    const allReferences = dbReferences
+        .filter(r => r.active)
+        .map(r => ({ slug: r.slug, updatedAt: r.updatedAt }))
 
     for (const locale of locales) {
         const domain = domainMap[locale]

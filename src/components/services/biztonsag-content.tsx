@@ -219,7 +219,7 @@ export function BiztonsagContent() {
                                                 </CheckoutButton>
                                             ) : (
                                                 <Button className={`w-full h-16 rounded-2xl text-lg font-black uppercase tracking-tight transition-all duration-500 bg-white/[0.05] hover:bg-white/[0.1] text-white border border-white/10`} asChild>
-                                                    <Link href={{ pathname: "/ajanlatkeres", query: { service: "Kiberbiztonság" } }}>
+                                                    <Link href={{ pathname: "/ajanlatkeres", query: { service: "Kiberbiztonság" } }} rel="nofollow">
                                                         {t("cta_request_audit")}
                                                         <ArrowRight className="ml-3 h-6 w-6" />
                                                     </Link>

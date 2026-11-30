@@ -4,6 +4,35 @@ import { NextResponse, type NextRequest } from "next/server";
 
 const intlMiddleware = createMiddleware(routing);
 
+const NOINDEX_QUERY_PATHS = new Set([
+    '/ajanlatkeres',
+    '/hu/ajanlatkeres',
+    '/request-a-quote',
+    '/en/request-a-quote',
+    '/konzultacio',
+    '/hu/konzultacio',
+    '/consultation',
+    '/en/consultation',
+]);
+
+function normalizeRedirectLocation(rawLocation: string): string {
+    try {
+        const url = new URL(rawLocation);
+        if (url.port === '3000' || url.port === '8080') {
+            url.port = '';
+        }
+        // Collapse double-hop redirects like backlineit.hu/en/foo -> backlineit.com/en/foo -> backlineit.com/foo
+        if (url.hostname === 'backlineit.com' && (url.pathname === '/en' || url.pathname.startsWith('/en/'))) {
+            url.pathname = url.pathname.slice(3) || '/';
+        } else if (url.hostname === 'backlineit.hu' && (url.pathname === '/hu' || url.pathname.startsWith('/hu/'))) {
+            url.pathname = url.pathname.slice(3) || '/';
+        }
+        return url.toString();
+    } catch {
+        return rawLocation.includes(':3000') ? rawLocation.replace(':3000', '') : rawLocation;
+    }
+}
+
 export default function middleware(req: NextRequest) {
     const { pathname, search } = req.nextUrl;
 
@@ -12,33 +41,32 @@ export default function middleware(req: NextRequest) {
         return NextResponse.next();
     }
 
-    // 2. Query-paraméteres ajánlatkérés URL-ek: noindex (SEO)
-    // Google ne indexelje a ?service=..., ?serviceInterest=..., ?subject=... variánsokat
-    const isQuoteRequest = pathname === '/ajanlatkeres' || pathname === '/hu/ajanlatkeres' 
-        || pathname === '/en/request-a-quote';
-    
-    let response: NextResponse;
-    if (isQuoteRequest && search && search.length > 1) {
-        response = intlMiddleware(req);
-        response.headers.set('X-Robots-Tag', 'noindex, follow');
-    } else {
-        response = intlMiddleware(req);
-    }
+    // 2. Query-paraméteres ajánlatkérés és konzultáció URL-ek: noindex (SEO)
+    // Google ne indexelje a ?service=..., ?serviceInterest=..., ?subject=..., ?product=... variánsokat
+    const isNoindexQueryUrl = NOINDEX_QUERY_PATHS.has(pathname) && Boolean(search && search.length > 1);
 
-    // 3. Biztosítjuk, hogy a belső konténer port (:3000) soha ne szivárogjon ki a Location átirányítási fejlécekbe
+    let response = intlMiddleware(req);
+
+    // 3. Belső konténer port (:3000/:8080) eltávolítása, kétlépcsős átirányítás összevonása,
+    // és régi /hu/* vagy /en/* prefixelt URL-ek végleges (301) átirányítása
     const location = response.headers.get('location');
     if (location) {
-        try {
-            const url = new URL(location);
-            if (url.port === '3000' || url.port === '8080') {
-                url.port = '';
-                response.headers.set('location', url.toString());
-            }
-        } catch {
-            if (location.includes(':3000')) {
-                response.headers.set('location', location.replace(':3000', ''));
-            }
+        const cleanLocation = normalizeRedirectLocation(location);
+        const isLegacyLocaleRedirect =
+            pathname === '/hu' ||
+            pathname.startsWith('/hu/') ||
+            pathname === '/en' ||
+            pathname.startsWith('/en/');
+
+        if (isLegacyLocaleRedirect && (response.status === 307 || response.status === 302)) {
+            response = NextResponse.redirect(cleanLocation, 301);
+        } else if (cleanLocation !== location) {
+            response.headers.set('location', cleanLocation);
         }
+    }
+
+    if (isNoindexQueryUrl) {
+        response.headers.set('X-Robots-Tag', 'noindex, follow');
     }
 
     return response;
