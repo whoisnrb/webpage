@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["pdfkit"],
   trailingSlash: false,
+  // Disable streaming metadata so Googlebot (including inspection/first-pass HTML parser)
+  // always receives <link rel="canonical">, <title>, and meta tags inside <head>, never in <body>.
+  htmlLimitedBots: /.*/,
   experimental: {
     serverActions: {
       allowedOrigins: [
